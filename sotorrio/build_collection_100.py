@@ -41,10 +41,9 @@ from soulxsinger.utils.file_utils import load_config
 from soulxsinger.utils.data_processor import DataProcessor
 from cli.inference import build_model
 
-from sotorrio.config import SAMPLE_RATE
+from sotorrio.config import DEDICATED_SF2, PITCH_BOUNDS, SAMPLE_RATE
 from sotorrio.melody_extractor import extract_melody
 from sotorrio.pitch_lock import pitch_lock_phrase_psola
-from sotorrio.render_album import DEDICATED_SF2, PITCH_BOUNDS
 from sotorrio.render_chopin_sf2 import mix_vocal_and_piano
 from sotorrio.render_maestro_salamander import simplify_for_singing
 from sotorrio.render_midi_soulx import (
@@ -175,7 +174,7 @@ def render_full_backing(
             for n in all_notes:
                 vel = int(np.clip(round(n.velocity * vel_scale), 36, 98))
                 end = n.end
-                if backing_kind in ("nylon_guitar", "jazz_guitar"):
+                if backing_kind == "nylon_guitar":
                     end = max(end, n.start + 0.40)
                 inst.notes.append(pretty_midi.Note(velocity=vel, pitch=n.pitch, start=n.start, end=end))
         out_pm.instruments.append(inst)

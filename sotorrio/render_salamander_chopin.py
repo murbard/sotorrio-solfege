@@ -7,12 +7,11 @@ import subprocess
 from typing import List
 import pretty_midi
 
+from sotorrio.config import SALAMANDER_SF2
 from sotorrio.render_chopin_sf2 import (
     mix_vocal_and_piano,
     split_melody_and_backing,
 )
-
-SALAMANDER_SF2 = "work/piano_sf2/SalamanderGrandPiano-SF2-V3+20200602/SalamanderGrandPiano-V3+20200602.sf2"
 
 
 def build_pedaled_backing_midi(

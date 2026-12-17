@@ -1,5 +1,6 @@
-"""Configuration for Sotorrio 12-tone solfege SoundFont generation."""
+"""Configuration for Sotorrio 12-tone solfege vocal pipeline & SoundFont generation."""
 
+import os
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
 
@@ -70,4 +71,37 @@ SATB_SPLIT_POINTS = {
     "tenor_max": 59,    # E3(52) .. B3(59)  -> Tenor
     "alto_max": 68,     # C4(60) .. G#4(68) -> Alto
     # A4(69) .. C8(108) -> Soprano
+}
+
+# Verified 0%-collapse pitch bounds used for vocal transposition & phrase alignment
+PITCH_BOUNDS: Dict[str, Tuple[int, int]] = {
+    "soprano": (58, 76),
+    "alto":    (53, 75),
+    "tenor":   (48, 70),
+    "bass":    (40, 62),
+}
+
+# SoundFont paths (override via environment variables for custom installations)
+SALAMANDER_SF2: str = os.environ.get(
+    "SOTORRIO_SALAMANDER_SF2",
+    "work/piano_sf2/SalamanderGrandPiano-SF2-V3+20200602/SalamanderGrandPiano-V3+20200602.sf2",
+)
+CONCERT_HARP_SF2: str = os.environ.get(
+    "SOTORRIO_CONCERT_HARP_SF2",
+    "work/sf2_instruments/ConcertHarp-SF2-20200702/ConcertHarp-20200702.sf2",
+)
+NYLON_GUITAR_SF2: str = os.environ.get(
+    "SOTORRIO_NYLON_GUITAR_SF2",
+    "work/sf2_instruments/SpanishClassicalGuitar-SF2-20190618/SpanishClassicalGuitar-20190618.sf2",
+)
+FLUID_GM_SF2: str = os.environ.get(
+    "SOTORRIO_FLUID_GM_SF2",
+    "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+)
+
+DEDICATED_SF2: Dict[str, Tuple[str, int, float, float]] = {
+    "nylon_guitar": (NYLON_GUITAR_SF2, 0, 0.72, 0.55),
+    "concert_harp": (CONCERT_HARP_SF2, 0, 0.75, 0.75),
+    "harpsichord":  (FLUID_GM_SF2, 6, 0.60, 0.45),
+    "strings":      (FLUID_GM_SF2, 48, 0.55, 0.78),
 }

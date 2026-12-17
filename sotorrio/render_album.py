@@ -27,9 +27,8 @@ from soulxsinger.utils.file_utils import load_config
 from soulxsinger.utils.data_processor import DataProcessor
 from cli.inference import build_model
 
-from sotorrio.config import SAMPLE_RATE
+from sotorrio.config import DEDICATED_SF2, PITCH_BOUNDS, SAMPLE_RATE
 from sotorrio.render_chopin_sf2 import (
-    SF2_PIANO as FLUID_GM_SF2,
     mix_vocal_and_piano,
     split_melody_and_backing,
 )
@@ -66,32 +65,8 @@ ALBUM: List[AlbumTrack] = [
     AlbumTrack("07_schubert_ave_maria",    "Schubert - Ave Maria",                "alto",    "concert_harp",     0, -6.0, max_seconds=155.0),
     AlbumTrack("08_schumann_traumerei",    "Schumann - Traumerei",                "tenor",   "salamander_piano", 0, -5.5),
     AlbumTrack("09_joplin_maple_leaf_rag", "Joplin - Maple Leaf Rag (slowed)",    "tenor",   "salamander_piano", 0, -6.0, max_seconds=145.0, tempo_scale=0.75),
-    AlbumTrack("10_jazz_fly_me_to_the_moon","Jazz - Fly Me to the Moon",          "alto",    "jazz_guitar",      0, -5.5),
+    AlbumTrack("10_jazz_fly_me_to_the_moon","Jazz - Fly Me to the Moon",          "alto",    "salamander_piano", 0, -5.5),
 ]
-
-PITCH_BOUNDS = {
-    "soprano": (58, 76),
-    "alto":    (53, 75),
-    "tenor":   (48, 70),
-    "bass":    (40, 62),
-}
-
-DEDICATED_SF2 = {
-    "nylon_guitar": (
-        "work/sf2_instruments/SpanishClassicalGuitar-SF2-20190618/SpanishClassicalGuitar-20190618.sf2",
-        0, 0.72, 0.55,
-    ),
-    "jazz_guitar": (
-        "work/sf2_instruments/EGuitarFSBS-jazz SF2-20260807/EGuitarFSBS-jazz bridge 20260807.sf2",
-        0, 0.72, 0.50,
-    ),
-    "concert_harp": (
-        "work/sf2_instruments/ConcertHarp-SF2-20200702/ConcertHarp-20200702.sf2",
-        0, 0.75, 0.75,
-    ),
-    "harpsichord": (FLUID_GM_SF2, 6,  0.60, 0.45),
-    "strings":     (FLUID_GM_SF2, 48, 0.55, 0.78),
-}
 
 
 def render_backing(
