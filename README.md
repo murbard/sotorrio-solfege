@@ -1,5 +1,7 @@
 # Sotorrio 12-Tone Solfège — Absolute Pitch Pipeline & Agent Skill
 
+> **Listen to an example:** [**Handel — *Lascia ch'io pianga*** (Sotorrio 12-tone solfège vocal + Salamander C5 Grand Piano, 128 kbps M4A)](https://github.com/murbard/sotorrio-solfege/raw/main/examples/handel_lascia_chio_pianga.m4a) ([file view](examples/handel_lascia_chio_pianga.m4a))
+
 Studio-grade Fixed-Do 12-tone Italian Sotorrio solfège (`Do, Ga, Re, Nu, Mi, Fa, Ju, Sol, Ki, La, Pe, Tsi`) vocal + accompaniment pipeline for Absolute Pitch (AP) ear training at exact **A=440.0 Hz 12-TET**.
 
 ## Rationale & Background
