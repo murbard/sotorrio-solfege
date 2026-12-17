@@ -1,0 +1,49 @@
+# Environments & caches
+.venv/
+.venv_*/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# External cloned repos & models
+SoulX-Singer/
+PianistTransformer/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+
+# Audio, soundfonts, and build artifacts
+*.sf2
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.mid
+*.midi
+*.pdf
+album/
+collection_100/
+compare/
+demos/
+pilot/
+work/
+
+# Local review session state
+review_feedback.json
+review_queue.json
+
+# Local experimental / prototype scripts (not part of the production pipeline)
+sotorrio/align_and_sing.py
+sotorrio/build_catalog_100.py
+sotorrio/export_melody_pdf.py
+sotorrio/fetch_catalog_midis.py
+sotorrio/fetch_opera_arias.py
+sotorrio/pop_demucs_pipeline.py
+sotorrio/prep_pop_studio_16.py
+sotorrio/render_demos.py
+sotorrio/render_pilot.py
+sotorrio/render_pop_studio_16.py
