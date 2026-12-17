@@ -31,12 +31,13 @@ The Antigravity / agent skill lives at:
 ## Pipeline Architecture (`sotorrio/`)
 
 ### Core Vocal & Accompaniment Rendering
-- `sotorrio/config.py` — Fixed-Do Italian Sotorrio 12-tone phoneme table and verified 0%-collapse SoulX-Singer SATB ranges.
-- `sotorrio/melody_extractor.py` — Dedicated vocal/lead track detector + CC64 sustain-pedal-aware Viterbi DP with arpeggio-valley suppression.
-- `sotorrio/render_maestro_salamander.py` — Cantabile ornament simplifier (`simplify_for_singing`, applied only to instrumental adaptations) and Salamander C5 Grand rendering.
-- `sotorrio/render_midi_soulx.py` — Bel canto legato phrase synthesis (`max_phrase_sec=18.0`, `rest_split_sec=0.65`, `<0.45s` bridge, `cfg=2.4`) and phrase-level uniform octave alignment.
+- `sotorrio/config.py` — Fixed-Do Italian Sotorrio 12-tone phoneme table, verified 0%-collapse SoulX-Singer SATB ranges, and env-overridable SoundFont paths.
+- `sotorrio/prepare_prompts.py` — Prepares SATB voice reference prompts for SoulX-Singer.
+- `sotorrio/melody_extractor.py` — Dedicated vocal/lead track detector, CC64 sustain-pedal-aware Viterbi DP with arpeggio-valley suppression, and `simplify_for_singing()` (applied only to instrumental adaptations).
+- `sotorrio/vocal_synth.py` — Bel canto legato phrase splitting (`max_phrase_sec=18.0`, `rest_split_sec=0.65`, `<0.45s` bridge), uniform phrase-level octave alignment, SoulX-Singer score encoding, and concert-hall reverb.
 - `sotorrio/pitch_lock.py` — Natural-vibrato Praat PSOLA note-centering (`vibrato_keep=1.0` + 25 ms Gaussian log-F0 legato glide) to exact A=440.0 Hz 12-TET (`~2–3c` median F0 error).
-- `sotorrio/build_collection_100.py` — Resumable batch renderer with principled duration-weighted transposition (`range(-36, 37)`) + congruent `mod-12` backing shift, 44.1 kHz mixing, and per-track F0 QA reporting.
+- `sotorrio/backing.py` — 44.1 kHz Salamander C5 Grand Piano rendering, syncopated CC64 pedaling, and RMS-balanced vocal/accompaniment mixing.
+- `sotorrio/build_collection_100.py` — Resumable batch renderer with principled duration-weighted transposition (`range(-36, 37)`) + congruent `mod-12` backing shift, rolled Concert Harp / Spanish Classical Guitar / Salamander Piano rendering, and per-track F0 QA reporting.
 
 ### Auditing & Review Lab
 - `sotorrio/qa_preflight.py` — Preflight metadata, track, and range audit.
@@ -44,9 +45,6 @@ The Antigravity / agent skill lives at:
 - `sotorrio/deep_audit.py` — Multi-track selection and mid-phrase octave-fold audit.
 - `sotorrio/review_server.py` — Lightweight audio Review Lab & Catalog web app (`REVIEW_HOST=127.0.0.1 REVIEW_PORT=8787`).
 - `sotorrio/PIPELINE_CHECKLIST.md` — Permanent QA checklist & lessons learned.
-
-### 88-Key SoundFont Builder (`SotorrioSolfege.sf2`)
-- `sotorrio/prepare_prompts.py`, `sotorrio/synth_voices.py`, `sotorrio/mastering.py`, `sotorrio/sf2_builder.py`, `sotorrio/build_soundfont.py` — Synthesizes, masters, loops, and packages a spec-compliant SoundFont 2.01 (`.sf2`) vocal instrument.
 
 ## Quick Start
 

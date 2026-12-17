@@ -40,11 +40,20 @@ review_queue.json
 # Local experimental / prototype scripts (not part of the production pipeline)
 sotorrio/align_and_sing.py
 sotorrio/build_catalog_100.py
+sotorrio/build_soundfont.py
 sotorrio/export_melody_pdf.py
 sotorrio/fetch_catalog_midis.py
 sotorrio/fetch_opera_arias.py
+sotorrio/mastering.py
 sotorrio/pop_demucs_pipeline.py
 sotorrio/prep_pop_studio_16.py
+sotorrio/render_album.py
+sotorrio/render_chopin_sf2.py
 sotorrio/render_demos.py
+sotorrio/render_maestro_salamander.py
+sotorrio/render_midi_soulx.py
 sotorrio/render_pilot.py
 sotorrio/render_pop_studio_16.py
+sotorrio/render_salamander_chopin.py
+sotorrio/sf2_builder.py
+sotorrio/synth_voices.py

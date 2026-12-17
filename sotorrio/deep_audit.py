@@ -12,9 +12,8 @@ import json
 import pretty_midi
 
 from sotorrio.build_collection_100 import find_optimal_transposition
-from sotorrio.melody_extractor import extract_melody
-from sotorrio.render_album import PITCH_BOUNDS
-from sotorrio.render_maestro_salamander import simplify_for_singing
+from sotorrio.config import PITCH_BOUNDS
+from sotorrio.melody_extractor import extract_melody, simplify_for_singing
 
 with open("collection_100/catalog_100.json") as f:
     cat = json.load(f)

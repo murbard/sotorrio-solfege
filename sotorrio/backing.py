@@ -1,30 +1,25 @@
-"""Render Chopin Op. 9 No. 2 piano backing through Salamander Grand Piano SF2
-with authentic syncopated CC64 sustain pedaling and soft accompaniment voicing,
-then remix both the direct SoulX-Singer and SoundFont vocal tracks.
-"""
+"""44.1 kHz accompaniment rendering (Salamander C5 Grand Piano) and stereo mixing."""
 
 import subprocess
 from typing import List
+
+import numpy as np
 import pretty_midi
+import soundfile as sf
 
 from sotorrio.config import SALAMANDER_SF2
-from sotorrio.render_chopin_sf2 import (
-    mix_vocal_and_piano,
-    split_melody_and_backing,
-)
 
 
 def build_pedaled_backing_midi(
     backing_notes: List[pretty_midi.Note],
     out_path: str,
 ) -> None:
-    """Apply expressive accompaniment voicing + authentic syncopated CC64 pedaling."""
+    """Apply expressive accompaniment voicing + syncopated CC64 sustain pedaling."""
     pm = pretty_midi.PrettyMIDI(initial_tempo=120.0)
     inst = pretty_midi.Instrument(program=0)
 
     notes = sorted(backing_notes, key=lambda n: (n.start, n.pitch))
 
-    # Group simultaneous left-hand attacks (within 40ms)
     groups: List[List[pretty_midi.Note]] = []
     i = 0
     while i < len(notes):
@@ -37,12 +32,10 @@ def build_pedaled_backing_midi(
         groups.append(g)
         i = j
 
-    # Identify harmonic bass beats (groups whose lowest note is a bass note <= MIDI 53
-    # OR spaced >= 1.1s since last pedal change) for syncopated legato pedaling
     pedal_times: List[float] = []
     last_pedal_t = -10.0
 
-    for g_idx, g in enumerate(groups):
+    for g in groups:
         t0 = g[0].start
         min_p = min(n.pitch for n in g)
         is_bass_beat = (min_p <= 53 and (t0 - last_pedal_t) >= 0.75) or ((t0 - last_pedal_t) >= 1.25)
@@ -51,16 +44,14 @@ def build_pedaled_backing_midi(
             pedal_times.append(t0)
             last_pedal_t = t0
 
-        # Expressive voicing: bass notes warm (~62), middle chords gentle pp/mp (~45..52)
         for idx_in_g, n in enumerate(sorted(g, key=lambda x: x.pitch)):
             if is_bass_beat and idx_in_g == 0 and n.pitch <= 55:
                 vel = 64
             elif idx_in_g == len(g) - 1:
-                vel = 52  # slight clarity on top accompaniment voice
+                vel = 52
             else:
-                vel = 45  # warm, unobtrusive inner chord tones
+                vel = 45
 
-            # Tiny natural chord micro-roll (0..10ms)
             roll = idx_in_g * 0.004
             inst.notes.append(
                 pretty_midi.Note(
@@ -71,8 +62,6 @@ def build_pedaled_backing_midi(
                 )
             )
 
-    # Emit syncopated legato CC64 sustain pedal events:
-    # lift right at bass attack (-0.015s), depress right after (+0.035s)
     for k, pt in enumerate(pedal_times):
         if k > 0:
             inst.control_changes.append(
@@ -82,7 +71,6 @@ def build_pedaled_backing_midi(
             pretty_midi.ControlChange(number=64, value=127, time=pt + 0.035)
         )
 
-    # Final pedal release at end
     if notes:
         inst.control_changes.append(
             pretty_midi.ControlChange(number=64, value=0, time=notes[-1].end + 0.8)
@@ -90,10 +78,10 @@ def build_pedaled_backing_midi(
 
     pm.instruments.append(inst)
     pm.write(out_path)
-    print(f"Wrote pedaled backing MIDI: {len(inst.notes)} notes, {len(pedal_times)} pedal cycles -> {out_path}")
 
 
 def render_salamander(midi_path: str, wav_path: str) -> None:
+    """Render a MIDI file through Salamander C5 Grand Piano at 44,100 Hz."""
     cmd = [
         "fluidsynth",
         "-ni",
@@ -110,33 +98,38 @@ def render_salamander(midi_path: str, wav_path: str) -> None:
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(f"fluidsynth failed:\n{res.stderr}\n{res.stdout}")
-    print(f"Rendered Salamander Grand Piano backing -> {wav_path}")
 
 
-def main():
-    _, backing, _ = split_melody_and_backing("demos/chopin_op9_no2.mid", melody_track=0)
-    ped_mid = "demos/chopin/backing_pedaled.mid"
-    ped_wav = "demos/chopin/piano_salamander_pedaled.wav"
+def mix_vocal_and_piano(
+    vocal_wav: str,
+    piano_wav: str,
+    out_wav: str,
+    vocal_db: float = 0.0,
+    piano_db: float = -2.0,
+) -> None:
+    """RMS-normalize and mix 44.1 kHz vocal and accompaniment tracks with soft limiting."""
+    v, sr_v = sf.read(vocal_wav, dtype="float32")
+    p, sr_p = sf.read(piano_wav, dtype="float32")
+    if sr_v != 44100 or sr_p != 44100:
+        raise ValueError(f"Expected 44100 Hz inputs, got vocal={sr_v} Hz, backing={sr_p} Hz")
+    if v.ndim == 1:
+        v = np.stack([v, v], axis=-1)
+    if p.ndim == 1:
+        p = np.stack([p, p], axis=-1)
 
-    build_pedaled_backing_midi(backing, ped_mid)
-    render_salamander(ped_mid, ped_wav)
+    n = max(len(v), len(p))
+    mix = np.zeros((n, 2), dtype=np.float32)
 
-    # Remix both direct SoulX-Singer and octave-down SoundFont over the Salamander piano
-    mix_vocal_and_piano(
-        "demos/chopin/vocal_soulx_soprano_wet.wav",
-        ped_wav,
-        "demos/chopin/chopin_op9_no2_soulx_soprano_salamander.wav",
-        vocal_db=0.5,
-        piano_db=-5.5,
-    )
-    mix_vocal_and_piano(
-        "demos/chopin/vocal_sf2_octdown.wav",
-        ped_wav,
-        "demos/chopin/chopin_op9_no2_sf2_octdown_salamander.wav",
-        vocal_db=0.0,
-        piano_db=-5.5,
-    )
+    v_rms = float(np.sqrt(np.mean(v ** 2))) + 1e-9
+    p_rms = float(np.sqrt(np.mean(p ** 2))) + 1e-9
+    v_norm = v * (0.14 / v_rms) * (10.0 ** (vocal_db / 20.0))
+    p_norm = p * (0.14 / p_rms) * (10.0 ** (piano_db / 20.0))
 
+    mix[: len(v_norm)] += v_norm
+    mix[: len(p_norm)] += p_norm
 
-if __name__ == "__main__":
-    main()
+    peak = float(np.max(np.abs(mix)))
+    if peak > 0.92:
+        mix = np.tanh(mix / 0.92) * 0.92
+
+    sf.write(out_wav, mix, 44100, subtype="PCM_16")

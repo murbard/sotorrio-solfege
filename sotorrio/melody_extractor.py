@@ -410,3 +410,97 @@ def extract_melody(midi_path: str, cross_hand: bool = False) -> ExtractionResult
         return _finalize_result(melody, backing, pm.get_end_time(), "dedicated_track", lead_idx)
 
     return extract_viterbi_melody(pm, cross_hand=cross_hand)
+
+
+def clean_inner_voice_dips(notes: List[pretty_midi.Note]) -> List[pretty_midi.Note]:
+    """Remove brief accompaniment intrusions dipping >= 9 semitones below both neighbors."""
+    if len(notes) < 3:
+        return notes
+    cleaned = [notes[0]]
+    for i in range(1, len(notes) - 1):
+        prev_n = cleaned[-1]
+        cur_n = notes[i]
+        next_n = notes[i + 1]
+        dur = cur_n.end - cur_n.start
+        if (
+            dur < 0.16
+            and (prev_n.pitch - cur_n.pitch) >= 9
+            and (next_n.pitch - cur_n.pitch) >= 9
+        ):
+            continue
+        cleaned.append(cur_n)
+    cleaned.append(notes[-1])
+    return cleaned
+
+
+def simplify_for_singing(notes: List[pretty_midi.Note]) -> List[pretty_midi.Note]:
+    """Transform a virtuosic instrumental piano melody into a cantabile vocal line.
+
+    Apply ONLY to instrumental adaptations (never to vocal-origin scores):
+      1. Collapse trills & mordents (>=3 fast alternating notes within 2 semitones)
+         into a single sustained principal note.
+      2. Vocal tacet on rapid piano runs/cadenzas (>=4 consecutive notes faster
+         than ~5 notes/sec), re-entering cleanly on the arrival note.
+      3. Drop isolated ultra-short grace notes (<0.13s IOI and <0.16s duration).
+    """
+    notes = clean_inner_voice_dips(notes)
+    if len(notes) < 3:
+        return notes
+
+    def ioi(seq, idx):
+        if idx + 1 < len(seq):
+            return max(0.01, seq[idx + 1].start - seq[idx].start)
+        return max(0.01, seq[idx].end - seq[idx].start)
+
+    out1: List[pretty_midi.Note] = []
+    i = 0
+    while i < len(notes):
+        j = i
+        p_min = notes[i].pitch
+        p_max = notes[i].pitch
+        while j < len(notes) and ioi(notes, j) < 0.16:
+            cand_min = min(p_min, notes[j].pitch)
+            cand_max = max(p_max, notes[j].pitch)
+            if cand_max - cand_min <= 2:
+                p_min, p_max = cand_min, cand_max
+                j += 1
+            else:
+                break
+        if j < len(notes) and j > i and min(p_min, notes[j].pitch) >= p_max - 2 and max(p_max, notes[j].pitch) <= p_min + 2:
+            j += 1
+
+        span = notes[i:j]
+        unique_p = sorted(set(x.pitch for x in span))
+        if len(span) >= 3 and len(unique_p) == 2 and (unique_p[1] - unique_p[0]) <= 2:
+            principal = unique_p[0]
+            vel = int(np.median([x.velocity for x in span]))
+            out1.append(pretty_midi.Note(
+                velocity=vel,
+                pitch=principal,
+                start=span[0].start,
+                end=span[-1].end,
+            ))
+            i = j
+        else:
+            out1.append(notes[i])
+            i += 1
+
+    out2: List[pretty_midi.Note] = []
+    i = 0
+    while i < len(out1):
+        j = i
+        while j < len(out1) and ioi(out1, j) < 0.20:
+            j += 1
+        if (j - i) >= 4:
+            i = j
+        else:
+            out2.append(out1[i])
+            i += 1
+
+    out3: List[pretty_midi.Note] = []
+    for idx, note in enumerate(out2):
+        if ioi(out2, idx) < 0.13 and (note.end - note.start) < 0.16:
+            continue
+        out3.append(note)
+
+    return out3

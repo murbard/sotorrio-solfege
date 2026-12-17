@@ -41,17 +41,19 @@ from soulxsinger.utils.file_utils import load_config
 from soulxsinger.utils.data_processor import DataProcessor
 from cli.inference import build_model
 
+from sotorrio.backing import (
+    build_pedaled_backing_midi,
+    mix_vocal_and_piano,
+    render_salamander,
+)
 from sotorrio.config import DEDICATED_SF2, PITCH_BOUNDS, SAMPLE_RATE
-from sotorrio.melody_extractor import extract_melody
+from sotorrio.melody_extractor import extract_melody, simplify_for_singing
 from sotorrio.pitch_lock import pitch_lock_phrase_psola
-from sotorrio.render_chopin_sf2 import mix_vocal_and_piano
-from sotorrio.render_maestro_salamander import simplify_for_singing
-from sotorrio.render_midi_soulx import (
+from sotorrio.vocal_synth import (
     add_concert_reverb_sox,
     phrase_to_soulx_meta,
     split_into_phrases,
 )
-from sotorrio.render_salamander_chopin import build_pedaled_backing_midi, render_salamander
 
 CATALOG_PATH = "collection_100/catalog_100.json"
 TRACKS_DIR = "collection_100/tracks"

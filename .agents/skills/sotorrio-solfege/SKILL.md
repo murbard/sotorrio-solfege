@@ -45,7 +45,7 @@ Defined in `sotorrio/config.py` (never use French `/y/` or English rhotic `"Jer"
 ### Step 2: Melody Extraction (`sotorrio/melody_extractor.py`)
 - **Multi-track / Vocal-origin MIDIs (`dedicated_track`)**: Explicit vocal/lead/character tracks (`Vocal`, `Melody`, `Lead`, `Soprano/Alto/Tenor/Bass`, character names, GM programs `52–54`) receive `+12.0` priority with `coverage >= 0.15` so Flute/FX tracks never beat the vocal line.
 - **Polyphonic piano MIDIs (`viterbi_polyphonic`)**: Uses CC64 sustain-pedal-aware Viterbi DP + arpeggio-valley suppression so rolling arpeggios do not hijack pedaled melody notes.
-- **Cantabile Ornament Simplifier (`simplify_for_singing` in `sotorrio/render_maestro_salamander.py`)**:
+- **Cantabile Ornament Simplifier (`simplify_for_singing` in `sotorrio/melody_extractor.py`)**:
   - **Apply ONLY to instrumental adaptations** (`res.mode != "dedicated_track"`): collapses piano trills/mordents to sustained principal notes, vocal-tacets rapid runs (`>=4` notes faster than ~5/sec), and drops `<130ms` grace notes.
   - **NEVER apply to vocal-origin scores** (`res.mode == "dedicated_track"`): preserve 100% of written vocal mordents and ornaments.
 
@@ -57,7 +57,7 @@ Defined in `sotorrio/config.py` (never use French `/y/` or English rhotic `"Jer"
 - **Phrase-level uniform octave alignment**: Shift each phrase uniformly by `-24/-12/0/+12/+24` before synthesis and PSOLA so octave-up verses shift cleanly as whole phrases with zero mid-phrase octave jumps.
 
 ### Step 4: Bel Canto Synthesis & Natural-Vibrato PSOLA Pitch-Locking
-- **Legato synthesis** (`sotorrio/render_midi_soulx.py` & `sotorrio/build_collection_100.py`):
+- **Legato synthesis** (`sotorrio/vocal_synth.py` & `sotorrio/build_collection_100.py`):
   - `max_phrase_sec=18.0`, `rest_split_sec=0.65`, seamless intra-phrase legato bridge for gaps `<0.45s` (no `<SP>` token), `cfg=2.4`.
   - Pre-PSOLA glitch retry only on true pitch/octave glitches (`>110c`).
 - **Studio note-centering** (`pitch_lock_phrase_psola` in `sotorrio/pitch_lock.py`):
